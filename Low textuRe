@@ -1,0 +1,51 @@
+-- Force Grey Sky & Low Texture Quality
+-- Place in StarterPlayerScripts
+
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+
+-- Function to force grey sky
+local function forceGreySky()
+    local sky = Lighting:FindFirstChildOfClass("Sky")
+    if not sky then
+        sky = Instance.new("Sky")
+        sky.Parent = Lighting
+    end
+
+    -- Remove all textures
+    sky.SkyboxBk = ""
+    sky.SkyboxDn = ""
+    sky.SkyboxFt = ""
+    sky.SkyboxLf = ""
+    sky.SkyboxRt = ""
+    sky.SkyboxUp = ""
+
+    -- Force grey color
+    sky.SkyboxTintColor = Color3.fromRGB(128,128,128)
+    sky.Parent = Lighting
+end
+
+-- Function to remove fog and other lighting effects
+local function removeFogAndLighting()
+    Lighting.FogEnd = 100000 -- effectively no fog
+    Lighting.FogStart = 0
+    Lighting.FogColor = Color3.fromRGB(128,128,128) -- matches sky
+    Lighting.Ambient = Color3.fromRGB(128,128,128)
+    Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
+end
+
+-- Function to force lowest texture/graphics quality
+local function forceLowGraphics()
+    pcall(function()
+        settings().Rendering.QualityLevel = Enum.SavedQualityLevel.Level01
+    end)
+end
+
+-- Apply continuously to prevent overrides
+RunService.RenderStepped:Connect(function()
+    forceGreySky()
+    removeFogAndLighting()
+    forceLowGraphics()
+end)
+
+print("Sky forced grey, fog removed, texture quality set to 1.")
